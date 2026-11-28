@@ -76,6 +76,18 @@ ordinary arithmetic when an exact result does not fit; fixed-width types
 have different overflow and division rules. See [Choosing a type](docs/DECIMAL_TYPES.md)
 and [Decimal behavior](docs/DECIMAL_BEHAVIOR.md).
 
+## Shared rounding and errors
+
+Use [`rounding`](rounding) when writing code that works with more than one
+decimal type. All four decimal packages accept the same `rounding.Mode`.
+Existing rounding types and constants remain available as aliases.
+
+Use [`decimalerrors`](decimalerrors) to identify arithmetic failures without
+importing a particular decimal implementation. For example,
+`errors.Is(value.ErrorDetails(), decimalerrors.Overflow.Value())` identifies
+coefficient overflow. The historical `dec128/errors` package remains an alias
+for the shared error type and constants.
+
 ## Learn by example
 
 | I want to… | Example |

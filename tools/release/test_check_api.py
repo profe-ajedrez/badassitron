@@ -28,6 +28,17 @@ class TestFrozenAPI(unittest.TestCase):
         actual = self.current + [{'package':'dec128/uint128', 'kind':'func', 'name':'Surprise', 'signature':'func()'}]
         with self.assertRaisesRegex(ValueError, 'signatures diverged'):
             mod.check(self.old, self.unsigned, actual)
+    def test_error_alias_inherits_historical_methods(self):
+        old = self.old + [['dec128/errors', 'func', 'Error.Value']]
+        alias = {'package': 'dec128/errors', 'kind': 'type', 'name': 'Error',
+                 'signature': 'decimalerrors.Error', 'alias': True}
+        target = {'package': 'decimalerrors', 'kind': 'func', 'name': 'Error.Value',
+                  'signature': 'func() error'}
+        mod.check(old, self.unsigned, self.current + [alias, target])
+        for invalid in ([dict(alias, alias=False), target],
+                        [alias], [alias, dict(target, signature='func() string')]):
+            with self.assertRaisesRegex(ValueError, 'missing historical'):
+                mod.check(old, self.unsigned, self.current + invalid)
     def test_unexported_receiver_ignored(self):
         actual = self.current + [{'package':'dec128', 'kind':'func', 'name':'*sqlTarget.Scan', 'signature':'func()'}]
         self.assertEqual(mod.check(self.old, self.unsigned, actual)[2], [])

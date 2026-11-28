@@ -5,6 +5,7 @@ package dec128
 import (
 	"database/sql/driver"
 	"encoding/json"
+	"github.com/profe-ajedrez/badassitron/rounding"
 	"math"
 	"strconv"
 	"strings"
@@ -19,16 +20,17 @@ import (
 
 const MaxPrecision uint8 = 19
 
-type RoundingMode uint8
+// RoundingMode is the shared decimal rounding policy.
+type RoundingMode = rounding.Mode
 
 const (
-	RoundingTowardZero RoundingMode = iota
-	RoundingAwayFromZero
-	RoundingFloor
-	RoundingCeil
-	RoundingHalfTowardZero
-	RoundingHalfAwayFromZero
-	RoundingHalfEven
+	RoundingTowardZero       = rounding.RoundingTowardZero
+	RoundingAwayFromZero     = rounding.RoundingAwayFromZero
+	RoundingFloor            = rounding.RoundingFloor
+	RoundingCeil             = rounding.RoundingCeil
+	RoundingHalfTowardZero   = rounding.RoundingHalfTowardZero
+	RoundingHalfAwayFromZero = rounding.RoundingHalfAwayFromZero
+	RoundingHalfEven         = rounding.RoundingHalfEven
 )
 
 // Dec128 keeps historical metadata independently from upstream's normalized

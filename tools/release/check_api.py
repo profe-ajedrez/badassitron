@@ -26,6 +26,16 @@ def exported_key(entry):
 def check(historical, unsigned, current):
     old = {tuple(entry) for entry in historical}
     now = {k for entry in current if (k := exported_key(entry)) is not None}
+    # The legacy error type is now an alias. The AST does not list its
+    # inherited methods. Require the explicit alias and exact target signatures;
+    # the Go compatibility test separately verifies actual type identity.
+    entries = {(e['package'], e['kind'], e['name']): e for e in current}
+    alias = entries.get(('dec128/errors', 'type', 'Error'), {})
+    if alias.get('alias') and alias.get('signature') == 'decimalerrors.Error':
+        for method, signature in [('Error', 'func() string'), ('Value', 'func() error')]:
+            target = entries.get(('decimalerrors', 'func', 'Error.' + method), {})
+            if target.get('signature') == signature:
+                now.add(('dec128/errors', 'func', 'Error.' + method))
     missing = sorted(old - now)
     if missing:
         raise ValueError(f'missing historical API identifiers: {missing}')

@@ -21,6 +21,7 @@ import (
 	"database/sql"
 	"database/sql/driver"
 	"fmt"
+	"github.com/profe-ajedrez/badassitron/rounding"
 	"math"
 	"math/big"
 	"math/bits"
@@ -49,23 +50,23 @@ const MaxStrLen = uint512.MaxStrLen + int(MaxPrecision) + 3
 
 // RoundingMode is an alias of the shared seven rounding modes in dec128.
 // Use RoundingHalfEven for nearest ties-to-even rounding.
-type RoundingMode = dec128.RoundingMode
+type RoundingMode = rounding.Mode
 
 const (
 	// RoundingTowardZero rounds toward zero.
-	RoundingTowardZero = dec128.RoundingTowardZero
+	RoundingTowardZero = rounding.RoundingTowardZero
 	// RoundingAwayFromZero rounds away from zero.
-	RoundingAwayFromZero = dec128.RoundingAwayFromZero
+	RoundingAwayFromZero = rounding.RoundingAwayFromZero
 	// RoundingFloor rounds toward negative infinity.
-	RoundingFloor = dec128.RoundingFloor
+	RoundingFloor = rounding.RoundingFloor
 	// RoundingCeil rounds toward positive infinity.
-	RoundingCeil = dec128.RoundingCeil
+	RoundingCeil = rounding.RoundingCeil
 	// RoundingHalfTowardZero rounds to the nearest value, with ties toward zero.
-	RoundingHalfTowardZero = dec128.RoundingHalfTowardZero
+	RoundingHalfTowardZero = rounding.RoundingHalfTowardZero
 	// RoundingHalfAwayFromZero rounds to the nearest value, with ties away from zero.
-	RoundingHalfAwayFromZero = dec128.RoundingHalfAwayFromZero
+	RoundingHalfAwayFromZero = rounding.RoundingHalfAwayFromZero
 	// RoundingHalfEven rounds to the nearest value, with ties to even.
-	RoundingHalfEven = dec128.RoundingHalfEven
+	RoundingHalfEven = rounding.RoundingHalfEven
 )
 
 // Optimus is an immutable-by-convention value. The coefficient is inline for

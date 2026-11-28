@@ -22,6 +22,7 @@ type Entry struct {
 	Kind      string `json:"kind"`
 	Name      string `json:"name"`
 	Signature string `json:"signature"`
+	Alias     bool   `json:"alias,omitempty"`
 }
 
 func rendered(fset *token.FileSet, n any) string {
@@ -39,7 +40,7 @@ func main() {
 	if *tags != "" {
 		ctx.BuildTags = strings.Split(*tags, ",")
 	}
-	dirs := []string{"dec128", "dec128/errors", "dec128/uint128", "dec256", "dec256/uint256", "dec512", "dec512/uint512", "optimus", "withdec128", "withfloat64"}
+	dirs := []string{"dec128", "dec128/errors", "dec128/uint128", "dec256", "dec256/uint256", "dec512", "dec512/uint512", "optimus", "withdec128", "withfloat64", "rounding", "decimalerrors"}
 	var entries []Entry
 	for _, dir := range dirs {
 		fset := token.NewFileSet()
@@ -70,13 +71,13 @@ func main() {
 						if d.Recv != nil {
 							name = rendered(fset, d.Recv.List[0].Type) + "." + name
 						}
-						entries = append(entries, Entry{dir, "func", name, rendered(fset, d.Type)})
+						entries = append(entries, Entry{dir, "func", name, rendered(fset, d.Type), false})
 					case *ast.GenDecl:
 						for _, spec := range d.Specs {
 							switch s := spec.(type) {
 							case *ast.TypeSpec:
 								if s.Name.IsExported() {
-									entries = append(entries, Entry{dir, "type", s.Name.Name, rendered(fset, s.Type)})
+									entries = append(entries, Entry{dir, "type", s.Name.Name, rendered(fset, s.Type), s.Assign.IsValid()})
 								}
 							case *ast.ValueSpec:
 								for i, n := range s.Names {
@@ -88,7 +89,7 @@ func main() {
 										if len(s.Values) > i {
 											sig += " = " + rendered(fset, s.Values[i])
 										}
-										entries = append(entries, Entry{dir, d.Tok.String(), n.Name, strings.TrimSpace(sig)})
+										entries = append(entries, Entry{dir, d.Tok.String(), n.Name, strings.TrimSpace(sig), false})
 									}
 								}
 							}
