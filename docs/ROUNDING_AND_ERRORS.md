@@ -14,11 +14,11 @@ state. Review the chosen type's implementation contract and check results.
 
 ## The basic rounding modes
 
-| API or mode | What happens on an exact tie |
+| API or mode | Rule |
 | --- | --- |
-| `Round` or `RoundingHalfAwayFromZero` | Move away from zero |
-| `RoundBank` or `RoundingHalfEven` | Keep the nearest even final digit |
-| `RoundingHalfTowardZero` | Move toward zero |
+| `Round` or `RoundingHalfAwayFromZero` | Nearest, with ties away from zero |
+| `RoundBank` or `RoundingHalfEven` | Nearest, with ties to the even retained digit |
+| `RoundingHalfTowardZero` | Nearest, with ties toward zero |
 | `RoundingTowardZero` | Discard additional fractional digits |
 | `RoundingAwayFromZero` | Move outward |
 | `RoundingFloor` | Move toward negative infinity |
@@ -28,6 +28,8 @@ For instance, 2.5 rounded to an integer is 3 with half-away and 2 with
 half-even. With the same modes, -2.5 becomes -3 or -2.
 
 See [`ExampleOptimus_Round`](../optimus/example_doc01_test.go).
+All four decimal packages accept the same [`rounding.Mode`](../rounding).
+Package-local types and mode constants are available as aliases.
 
 ## Explicit precision
 
@@ -53,7 +55,7 @@ mode when the calculation requires another policy.
 
 ## Default precision
 
-`SetDefaultPrecision` changes a process-wide setting used by selected
+Each decimal package has its own process-wide `SetDefaultPrecision` setting for selected
 non-terminating or irrational operations, including default division and
 square root paths. Setter changes are made atomically but are not a
 multi-operation precision transaction. Separate concurrent calculations
@@ -65,8 +67,8 @@ See [Optimus concurrency](../optimus/CONCURRENCY.md).
 
 ## Parsing and arithmetic failure
 
-`NewFromString` returns a value and an error. This is generally the
-right choice for external input.
+Use `NewFromString` for external input when you want a Go error for malformed
+text. Optimus may round valid values that exceed its capacity.
 `FromString` returns a value, and malformed input may produce NaN.
 Operations may also produce NaN due to overflow, division by zero, or
 precision constraints. Check `IsNaN()` and inspect `ErrorDetails()`.
@@ -78,8 +80,18 @@ if value.IsNaN() {
 }
 ```
 
-Do not substitute zero for a failed calculation. Do not use an inexact
-flag as a replacement for numeric error checks.
+Use [`decimalerrors`](../decimalerrors) and the standard `errors.Is` to
+identify specific arithmetic failures across packages.
+
+```go
+result := optimus.FromInt(1).Div(optimus.FromInt(0))
+if errors.Is(result.ErrorDetails(), decimalerrors.DivisionByZero.Value()) {
+    fmt.Println("division by zero")
+}
+```
+
+The `dec128/errors` import path aliases the shared codes and type for existing
+callers.
 
 ## Deterministic financial results
 
@@ -88,6 +100,6 @@ explicitly, document the point where rounding occurs, and test both
 normal and boundary values. A tax framework must define these policies;
 Badassitron cannot infer them from the numbers alone.
 
-See the [rounding example program](../examples/02_rounding/README.md)
+See the [rounding example program](../examples/02_rounding/README.md), the
 [invoice example](../examples/03_invoice/README.md), and
 [rounding boundaries](../examples/13_rounding_boundaries/README.md).

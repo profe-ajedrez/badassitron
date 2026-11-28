@@ -2,9 +2,9 @@
 
 ## Parse exact decimal text
 
-Prefer `NewFromString` for values coming from a user, API, or database.
-Passing a `float64` value may already have lost decimal information
-before the decimal constructor sees it.
+Use `NewFromString` to parse decimal text with Go error handling. Decimal
+text avoids the rounding that an intermediate `float64` conversion can
+introduce. Optimus may still round values that exceed its capacity.
 
 `String()` prints a normalized decimal and `StringFixed()` retains the
 stored number of fractional digits. These are display choices; they do
@@ -12,10 +12,11 @@ not define an economic rounding rule.
 
 ## JSON
 
-The decimal packages provide JSON marshaling and unmarshaling.
-Exact decimal text in quotes is a reliable way to preserve a source
-value. Do not assume that a JSON number has preserved every digit if
-it was first decoded into `float64` by another system.
+The decimal packages provide JSON marshaling and unmarshaling. Optimus
+encodes a value as a quoted decimal string and omits trailing fractional
+zeros. Decode directly into the decimal field to avoid an intermediate
+`float64`. Store the original display scale separately when it needs to
+survive a round trip.
 
 Use the [JSON example](../examples/04_json/README.md) for the concrete
 transport behavior and accepted inputs. A consuming API may impose
@@ -40,9 +41,9 @@ if amount.Valid {
 The fragment above assumes a surrounding function returning `error`.
 See the executable [`ExampleSQLDecimal`](../optimus/example_doc01_test.go).
 
-The older `Optimus.Scan` keeps inherited compatibility semantics, such as
-mapping NULL to zero and accepting floating point. When the distinction
-between NULL and zero matters, prefer the nullable type.
+`Optimus.Scan` maps SQL NULL to zero and accepts floating-point input.
+Use `SQLDecimal` to distinguish NULL from zero and reject inputs that cannot
+be represented exactly.
 
 Driver support and column types still matter. If the database provides
 rounded floating point text or numbers, the decimal library cannot

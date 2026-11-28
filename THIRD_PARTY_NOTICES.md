@@ -14,9 +14,9 @@ historical Badassitron source files.
   includes credits for **Quang (2025, BSD-3-Clause)** and
   **Luke Champine (2019, MIT)**; recorded SHA-256:
   `232c8d04e00ca0d00d4d7e32875f33625cd93313946ab029c3307455ad123109`.
-- These retained-file hashes match a supplied historical module audit.
-  A fresh authenticated check of **v1.4.0** is required for the exact final
-  source. See [release verification](tools/release/README.md).
+- These retained files match the copies in the published module.
+  The [module audit](reports/migration/m7h-official-module-audit.md) records
+  the comparison, and [release verification](tools/release/README.md) repeats it.
 - Jokruger is imported as a Go dependency; its `.go` sources are not copied
   into this repository.
 

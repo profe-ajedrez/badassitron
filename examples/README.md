@@ -2,9 +2,8 @@
 
 Each folder contains a small, self-contained Go program, the command to run
 it, and its expected output. Run commands from the **repository root** with
-the Go version and dependencies declared by `go.mod` (Go 1.27 and imported
-Jokruger v1.4.0). No live database, network API, or account is required by
-these example programs.
+Go 1.27 or newer. Go resolves dependencies from [`go.mod`](../go.mod).
+The programs run locally without a database or credentials.
 
 ## Start with these
 
@@ -26,8 +25,10 @@ these example programs.
 | Fixed 512-bit decimal | [08 — Dec512](08_dec512/README.md) |
 | Exact widening and narrowing | [09 — Conversions](09_conversions/README.md) |
 | Explicit scales in goroutines | [10 — Concurrency](10_concurrency/README.md) |
-| Existing handler pipeline (legacy) | [11 — Pipeline](11_decimal_pipeline/README.md) |
 | Unsigned 128-bit parsing and overflow | [12 — Uint128](12_uint128/README.md) |
+
+For applications already using `withdec128`, see the
+[calculation handler example](11_decimal_pipeline/README.md).
 
 ## Run and verify
 
@@ -39,10 +40,9 @@ go test ./examples/...
 go vet ./examples/...
 ```
 
-To run any other example, replace the folder in `go run ./examples/...`
-with its directory from the table. `go test` checks compilation; `go run`
-executes the program. For a task-oriented walkthrough, see the
-[recipe book](../docs/RECIPES.md).
+Use `go run ./examples/<directory>` for a single program. `go test` compiles
+the example packages. Compare all program outputs with their README files
+using `python3 tools/check_example_outputs.py`.
 
 ## Rules worth remembering
 

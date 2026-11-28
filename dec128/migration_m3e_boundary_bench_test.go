@@ -12,7 +12,7 @@ var migrationM3EBoundarySink Dec128
 func BenchmarkMigrationM3ECoefficientBoundary(b *testing.B) {
 	var coefficients [32]ju.Uint128
 	for i := range coefficients {
-		coefficients[i] = ju.Uint128{Lo: uint64(i+1)*13579, Hi: uint64(i % 5)}
+		coefficients[i] = ju.Uint128{Lo: uint64(i+1) * 13579, Hi: uint64(i % 5)}
 	}
 	b.Run("Internal", func(b *testing.B) {
 		var out Dec128

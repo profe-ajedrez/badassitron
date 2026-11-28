@@ -4,7 +4,7 @@ Badassitron contains an MIT license declaration in [LICENSE](LICENSE).
 **A complete independent review of historical source ownership, attribution,
 and redistribution permissions has not been completed.** The declaration
 alone does not establish that every earlier algorithm is independently owned
-or cleared for redistribution. Publication approval remains withheld.
+or cleared for redistribution. Approval for the next publication is pending.
 
 ## Imported dependency
 
@@ -15,10 +15,10 @@ Retained copies of the upstream LICENSE and NOTICE are under
 attribution and known hashes described in
 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
-The retained notice hashes were compared with a supplied earlier module
-audit. A fresh check against the **official v1.4.0 module** is still required
-for this source snapshot. A separately provided, unversioned source archive
-is not proof of matching the official tag.
+The [module audit](reports/migration/m7h-official-module-audit.md) records
+that the retained files match the published v1.4.0 copies byte for byte.
+The [release checklist](docs/RELEASE_STATUS.md) calls for repeating that check
+on the exact source selected for the next publication.
 
 ## Remaining review
 

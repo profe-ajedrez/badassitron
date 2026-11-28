@@ -130,8 +130,10 @@ func toState(err error) state.State {
 	case le.InvalidFormat.Value():
 		return state.InvalidFormat
 	case le.PrecisionOutOfRange.Value():
+		//lint:ignore SA1019 Preserve the historical upstream state code for this legacy error.
 		return state.PrecisionOutOfRange
 	case le.RescaleToLessPrecision.Value():
+		//lint:ignore SA1019 Preserve the historical upstream state code for this legacy error.
 		return state.RescaleToLessPrecision
 	case le.SqrtNegative.Value():
 		return state.SqrtNegative
@@ -154,8 +156,10 @@ func fromState(err error) le.Error {
 		return le.NotEnoughBytes
 	case state.InvalidFormat.Error():
 		return le.InvalidFormat
+	//lint:ignore SA1019 Accept the historical upstream error message as well as its replacement.
 	case state.PrecisionOutOfRange.Error(), state.ScaleOutOfRange.Error():
 		return le.PrecisionOutOfRange
+	//lint:ignore SA1019 Accept the historical upstream error message as well as its replacement.
 	case state.RescaleToLessPrecision.Error(), state.RescaleToLowerScale.Error():
 		return le.RescaleToLessPrecision
 	case state.SqrtNegative.Error():

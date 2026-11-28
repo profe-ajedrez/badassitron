@@ -74,7 +74,11 @@ func TestPhaseCSQLDatabaseRoundTrip(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			c := &decimalTestConnector{source: tc.src}
 			db := sql.OpenDB(c)
-			defer db.Close()
+			t.Cleanup(func() {
+				if err := db.Close(); err != nil {
+					t.Errorf("close test database: %v", err)
+				}
+			})
 			original := SQLDecimal{Decimal: FromInt(7), Valid: true}
 			err := db.QueryRowContext(context.Background(), "SELECT amount").Scan(&original)
 			if (err == nil) != tc.valid {
@@ -118,7 +122,11 @@ func asDecimalString(v driver.Value) string {
 func TestPhaseCSQLNullAndNaN(t *testing.T) {
 	c := &decimalTestConnector{source: nil}
 	db := sql.OpenDB(c)
-	defer db.Close()
+	t.Cleanup(func() {
+		if err := db.Close(); err != nil {
+			t.Errorf("close test database: %v", err)
+		}
+	})
 	d := SQLDecimal{Decimal: FromInt(17), Valid: true}
 	if err := db.QueryRow("SELECT amount").Scan(&d); err != nil || d.Valid || !d.Decimal.IsZero() {
 		t.Fatalf("null scan: %+v, %v", d, err)

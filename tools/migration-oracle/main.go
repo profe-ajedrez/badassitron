@@ -178,10 +178,16 @@ func capture(r Result, out d.Dec128) (Result, error) {
 }
 
 func main() {
-	in := bufio.NewScanner(os.Stdin)
+	if err := runOracle(os.Stdin, os.Stdout); err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(1)
+	}
+}
+
+func runOracle(input io.Reader, output io.Writer) error {
+	in := bufio.NewScanner(input)
 	in.Buffer(make([]byte, 64*1024), 1024*1024)
-	out := bufio.NewWriter(os.Stdout)
-	defer out.Flush()
+	out := bufio.NewWriter(output)
 	line := 0
 	for in.Scan() {
 		line++
@@ -191,23 +197,25 @@ func main() {
 		}
 		var c Case
 		if err := json.Unmarshal(raw, &c); err != nil {
-			fmt.Fprintf(os.Stderr, "line %d: %v\n", line, err)
-			os.Exit(1)
+			return fmt.Errorf("line %d: %w", line, err)
 		}
 		r, err := run(c)
 		if err != nil {
-			fmt.Fprintf(os.Stderr, "line %d (%s): %v\n", line, c.ID, err)
-			os.Exit(1)
+			return fmt.Errorf("line %d (%s): %w", line, c.ID, err)
 		}
 		payload, err := json.Marshal(r)
 		if err != nil {
-			fmt.Fprintln(os.Stderr, err)
-			os.Exit(1)
+			return err
 		}
-		fmt.Fprintln(out, string(payload))
+		if _, err := fmt.Fprintln(out, string(payload)); err != nil {
+			return fmt.Errorf("write result for line %d: %w", line, err)
+		}
 	}
 	if err := in.Err(); err != nil && err != io.EOF {
-		fmt.Fprintln(os.Stderr, err)
-		os.Exit(1)
+		return err
 	}
+	if err := out.Flush(); err != nil {
+		return fmt.Errorf("flush oracle results: %w", err)
+	}
+	return nil
 }

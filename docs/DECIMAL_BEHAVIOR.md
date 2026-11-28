@@ -29,8 +29,8 @@ rounding policy. In particular:
 | Operation | `optimus` | Fixed-width decimals |
 | --- | --- | --- |
 | `Add`, `Sub`, `Mul` | Exact when possible; may round half-even if a finite representable result requires fewer decimal places. | Exact when representable; otherwise NaN. |
-| `Div` | Keeps representable terminating results exact; repeating quotients use a process-wide default working scale, initially 19. | Division uses truncation, with process-wide default precision (initially 19) and input-scale rules. |
-| `Sqrt` | Preserves exact roots; otherwise uses its default rounding policy. | Ordinary square root uses truncation. |
+| `Div` | Keeps representable terminating quotients exact. For repeating quotients, starts at the larger of the dividend's scale and the default working scale (initially 19), rounding half-even. | Truncates toward zero using the package default (initially 19) and input-scale rules. |
+| `Sqrt` | Keeps representable exact roots. Uses half-even rounding for inexact roots. | Truncates toward zero. |
 | `*Round(…, scale, mode)` | Explicit rounding mode and target scale. | Explicit rounding mode and target scale. |
 
 The explicit `MulRound`, `DivRound`, and `SqrtRound` families take a target
@@ -59,16 +59,15 @@ fmt.Println(x.RescaleRound(2, optimus.RoundingHalfEven).StringFixed()) // 12.50
 | Situation | Recommended choice |
 | --- | --- |
 | Trusted literal / integer | `FromString("19.95")` or `FromInt(20)`. |
-| User text with required validation | Check blank input; use `NewFromString` and the returned Go error. |
+| User text with required validation | Check blank input and handle the Go error from `NewFromString`. Optimus may round a valid value to fit. |
 | Arithmetic error | Test `result.IsNaN()` and inspect `result.ErrorDetails()`. |
 | Decimal precision from binary float | Avoid `FromFloat64` if the original exact decimal digits matter. |
 | Narrowing a wide result | Use `Dec128Exact` / `Dec256Exact` / `Dec512Exact` and handle the error. |
 | Nullable exact SQL DECIMAL | Use `optimus.SQLDecimal` and a driver that supplies decimal text or integers. |
 | `Dec128` with `database/sql` | Use `dec128.ScanDestination(&d)` or `dec128.ScanInto(&d, src)`. |
 
-A `NaN` decimal is an invalid value, not a Go `error`. The library maintains
-historical NaN comparison and text behaviors; do not use those behaviors in
-place of explicit error handling.
+Use `IsNaN()` before comparing, formatting, or storing an arithmetic result.
+`ErrorDetails()` returns the Go error carried by a `NaN` value.
 
 ## Concurrency and shared settings
 
@@ -79,12 +78,10 @@ atomicity avoids a data race, **but does not guarantee a consistent precision
 across multiple operations if goroutines change it**. Prefer explicit-scale
 operations in concurrent or reproducible calculations.
 
-## What is not included
+## Application rounding policy
 
-The numeric packages do not define a currency type, tax jurisdiction, or
-mandatory rounding stages. Your application must decide when to round and
-whether to reject inexact results. The older [calculation pipeline](CALCULATION_PIPELINE.md)
-is separate from the arithmetic APIs and has incomplete paths.
+Choose the scale, rounding mode, and rounding stage in your application.
+Use `WithStatus` methods to detect whether an operation discarded digits.
 
 See [examples](../examples/README.md), the [Optimus guide](OPTIMUS.md),
 and [Dec128 precision](../dec128/PRECISION.md) for details.

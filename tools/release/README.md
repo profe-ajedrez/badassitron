@@ -17,7 +17,10 @@ bytes, the single-backend architecture, public API signatures, tests,
 vet, race behavior, frozen differential oracles, the external Go client,
 repository hygiene, documentation links, example index coverage, and the
 output of every runnable example. It fails if the required compiler or
-module cannot be obtained.
+module cannot be obtained. The script refreshes the tracked
+[module audit report](../../reports/migration/m7h-official-module-audit.md).
+Use a temporary copy if you want to preserve the working checkout during
+verification.
 
 To check documentation and example output independently:
 
@@ -31,6 +34,31 @@ GOWORK=off python3 tools/check_example_outputs.py
 executes each program and compares the result byte-for-byte with the
 `Expected output` block in that program's README.
 
+## Local quality audit
+
+Run these commands from the repository with Go 1.27.1 or a newer 1.27 patch.
+
+```sh
+bash tools/quality.sh install
+bash tools/quality.sh check
+bash tools/quality.sh audit
+```
+
+`install` looks for the pinned tools in
+`${XDG_CACHE_HOME:-$HOME/.cache}/badassitron/quality/bin` and on `PATH`.
+Set `BADASSITRON_QUALITY_CACHE` to use a different cache directory. Missing
+versions are installed in that cache by `install`.
+
+`check` runs formatting, lint, Staticcheck, the Go vulnerability scan and tests
+across the module. The vulnerability scan uses the official Go database and
+reports a database access failure as an execution error.
+
+`audit` adds test coverage, race detection and gosec. It prints the directory
+containing the logs, tool versions, coverage profile and exit status for each
+step. Gosec findings are advisory. See the
+[initial quality audit](../../reports/quality/baseline.md) for the results and
+triage.
+
 ## Optional benchmarks
 
 ```sh
@@ -38,18 +66,14 @@ BENCHTIME=250ms COUNT=7 bash tools/release/bench-backend.sh reports/backend-benc
 ```
 
 These same-build results compare selected facade operations with directly
-imported Jokruger. Timing depends on Go version, CPU, sample size, and input
-cases. It is **not** a general performance guarantee. Historical parser A/B
-experiments and their measurement tools remain archived for engineering
-review; they do not select an alternate production backend.
+imported Jokruger. Record the Go version, CPU, sample size, and inputs alongside
+the results.
 
-## Compatibility and release boundaries
+## Candidate checks
 
-Deprecated rollback build tags do not enable the former arithmetic engine.
-The default decimal API and historic integer error codes remain supported by
-the same imported backend. The technical gate has to be rerun **after** any
-source or packaging changes, including documentation updates that affect
-examples. A passing command is not a legal provenance clearance.
+Run the technical gate after source or packaging changes, including
+documentation updates that affect examples. See the release checklist for
+the separate provenance review and publication approval.
 
 [Release checklist](../../docs/RELEASE_STATUS.md) ·
 [Third-party notices](../../THIRD_PARTY_NOTICES.md) ·

@@ -6,10 +6,11 @@ which automatically chooses a coefficient size. You need Go 1.27 or newer.
 
 ## 1. Run a working program
 
-In your Go module:
+From your application's module directory, install the package. For a new
+project, run `go mod init example.org/decimal-demo` first.
 
 ```sh
-go get github.com/profe-ajedrez/badassitron
+go get github.com/profe-ajedrez/badassitron/optimus@v0.5.0
 ```
 
 Create `main.go`:
@@ -46,12 +47,28 @@ func main() {
 go run .
 ```
 
-Output: `59.85`. The parser's empty-string-to-zero behavior is retained for
-compatibility, so explicitly reject empty input when your application needs
-a required value.
+The program prints `59.85`. The parser accepts an empty string as zero.
+Check for blank input separately when the field is required.
+Optimus can round valid input that exceeds its coefficient or scale limits.
+See [Decimal behavior](DECIMAL_BEHAVIOR.md) for exactness and capacity rules.
 
-The complete repository also contains a [basics program](../examples/01_optimus_basics/README.md)
-that demonstrates parsing, formatting, errors, and automatic widening.
+To try a checkout, run `go run ./examples/01_optimus_basics` from its root.
+To use that checkout as a dependency, run this from your application module
+after `go get`, substituting the absolute path to the checkout:
+
+```sh
+go mod edit -replace=github.com/profe-ajedrez/badassitron=/absolute/path/to/badassitron
+go mod tidy
+go run .
+```
+
+To return to the tagged dependency, remove the override and refresh the
+module checksums.
+
+```sh
+go mod edit -dropreplace=github.com/profe-ajedrez/badassitron
+go mod tidy
+```
 
 ## 2. Decide where to round
 
@@ -74,9 +91,8 @@ fmt.Println(printed.StringFixed()) // 12.50
 
 `RoundBank(2)` does not pad an input with a smaller stored scale; `RescaleRound`
 does. The latter can fail with `NaN` if a new coefficient does not fit.
-For an invoice or financial report, decide whether to round **per line** or
-**at the total**, then apply that policy explicitly. Compare with the
-[runnable invoice example](../examples/03_invoice/README.md).
+For an invoice or financial report, choose whether to round **per line** or
+**at the total**. See [the rounding boundary example](../examples/13_rounding_boundaries/README.md).
 
 ## 3. Know what errors look like
 
@@ -126,8 +142,8 @@ decimal text or integers and use an appropriate `DECIMAL`/`NUMERIC` column.
 For JSON, follow the [JSON example](../examples/04_json/README.md) and do
 not decode money or decimal strings through `float64`.
 
-The older `Dec128.Scan` has a value receiver. If you use `Dec128`, pass
-`dec128.ScanDestination(&value)` to `rows.Scan`, rather than `&value`.
+If you use `Dec128`, pass `dec128.ScanDestination(&value)` to `rows.Scan`
+so the scanner updates your variable.
 The [SQL example](../examples/05_sql/README.md) demonstrates both cases.
 
 ## 5. Choose a narrower type only when needed
@@ -144,4 +160,4 @@ methods such as `Dec128Exact()` when loss is not permitted; see
 For precise arithmetic differences, read [Decimal behavior](DECIMAL_BEHAVIOR.md).
 For task-based examples, use [the recipe book](RECIPES.md), or browse
 [all runnable programs](../examples/README.md).
-For method signatures, see [GoDoc](https://pkg.go.dev/github.com/profe-ajedrez/badassitron/optimus).
+For method signatures, see [GoDoc and examples](GODOC_AND_EXAMPLES.md).

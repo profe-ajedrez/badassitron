@@ -1,15 +1,11 @@
 # Decimal architecture and safe use
 
-## Current backend and scope
+## Decimal backends
 
-The 128-bit decimal coefficient engine and public `dec128/uint128` unsigned
-arithmetic use **imported Jokruger v1.4.0**, with Badassitron-owned nominal
-value types and public error conventions. Historical fallback arithmetic
-engines are not present in production. `dec256`, `dec512` and `optimus`
-remain Badassitron public types and are not simply Jokruger aliases.
-
-This describes the implementation, not a certification of the historical
-source provenance. See the [maintainer release review](RELEASE_STATUS.md).
+The `dec128` and `dec128/uint128` packages use the imported Jokruger v1.4.0
+engine for 128-bit arithmetic. They expose their own Go value types and
+error conventions. `dec256` and `dec512` use the wide-integer helpers in
+this repository. `optimus` selects a coefficient width for each value.
 
 ## Representation
 
@@ -61,13 +57,7 @@ The adaptive type is a convenience and a memory optimization for small
 values, not an unlimited precision type. Overflow and precision limits
 still apply.
 
-## Legacy calculation workflows
+## Calculation handlers
 
-The `withdec128` and `withfloat64` packages are separate, older handler
-pipelines. Their validation, tax stages, and output ownership need
-application-level scrutiny. They do not supply an automatically correct
-jurisdictional calculation engine. The decimal packages are usable
-without those pipelines.
-
-See [calculation pipeline](CALCULATION_PIPELINE.md) and the
-[complete example](../examples/11_decimal_pipeline/README.md).
+For integrations using `withdec128` or `withfloat64`, see the
+[calculation handlers and their limits](CALCULATION_PIPELINE.md).

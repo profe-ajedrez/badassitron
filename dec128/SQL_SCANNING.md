@@ -1,19 +1,13 @@
-# SQL scanning without breaking the `Dec128` method set
+# Scan SQL values into `Dec128`
 
-The historical `func (decimal Dec128) Scan(src any) error` has a value
-receiver. It satisfies `database/sql.Scanner` but cannot update its caller:
-`rows.Scan(&value)` calls that legacy method on a copy. This is a known API
-limitation; switching to a pointer receiver would remove `Scan` from the
-value method set and is intentionally not done in this compatible release.
-
-To receive a column from `database/sql`, wrap the destination explicitly:
+Use `ScanDestination` to update a `Dec128` from `database/sql`.
 
 ```go
 var amount dec128.Dec128
 err := rows.Scan(dec128.ScanDestination(&amount))
 ```
 
-For direct conversion of database driver values:
+Use `ScanInto` if you already have the driver value.
 
 ```go
 var amount dec128.Dec128
@@ -26,11 +20,9 @@ if err := dec128.ScanInto(&amount, []byte("123.456")); err != nil {
 `float32`, and `float64`. Inputs are parsed as decimals; binary floating-point
 inputs cannot recover digits already lost in the source float. When parsing
 fails, the previous destination value is preserved. A nil destination returns
-an error. A SQL NULL is mapped to zero for compatibility with the legacy
-implementation; if an application must distinguish NULL, use `sql.Null*` or
-its own nullable wrapper.
+an error. SQL NULL maps to zero. Use [`optimus.SQLDecimal`](../docs/DATA_IO.md)
+or a nullable wrapper when the application needs to preserve NULL.
 
-**Compatibility warning:** do not assume `rows.Scan(&value)` updates `value`.
-The old `Scan` signature remains callable and unchanged. Applications that
-require the standard pointer-receiver `sql.Scanner` behavior directly on
-`*Dec128` need a separately planned API-breaking release.
+`Dec128.Scan` has a value receiver. Passing `&value` directly to `rows.Scan`
+invokes that method on a copy. `ScanDestination(&value)` directs the scan to
+your variable.

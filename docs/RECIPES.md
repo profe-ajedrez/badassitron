@@ -6,8 +6,8 @@ application must decide which policies are appropriate.
 
 ## 1. Read an amount from text
 
-Use `NewFromString`, not `FromString`, when the caller needs a Go parsing
-error. Check for blank input separately if zero and missing are different.
+Use `NewFromString` when the caller needs a Go parsing error. Check for
+blank input separately if zero and missing are different.
 
 ```go
 text := "19.95"
@@ -23,17 +23,15 @@ fmt.Println(amount.StringFixed()) // 19.95
 ## 2. Multiply a price by a quantity
 
 ```go
-price := optimus.FromString("12.50")
-total := price.Mul(optimus.FromInt(3)).
-    RescaleRound(2, optimus.RoundingHalfEven)
+price := optimus.FromString("12.345")
+total := price.MulRound(optimus.FromInt(3), 2, optimus.RoundingHalfEven)
 if total.IsNaN() {
     log.Fatal(total.ErrorDetails())
 }
-fmt.Println(total.StringFixed()) // 37.50
+fmt.Println(total.StringFixed()) // 37.04
 ```
 
-**See:** [the quick start](GETTING_STARTED.md) or
-[the basic arithmetic program](../examples/01_optimus_basics/main.go).
+See the [complete quick-start program](../README.md#quick-start).
 
 ## 3. Round with an explicit rule
 
@@ -113,7 +111,6 @@ from concurrent workers.
 [Dec128](../examples/06_dec128/README.md) ·
 [Dec256](../examples/07_dec256/README.md) ·
 [Dec512](../examples/08_dec512/README.md) ·
-[Existing handler pipeline](../examples/11_decimal_pipeline/README.md) ·
 [All runnable examples](../examples/README.md)
 
 Short snippets in this guide assume the imports and surrounding `main`

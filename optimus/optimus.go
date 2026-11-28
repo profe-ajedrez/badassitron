@@ -48,7 +48,7 @@ const MaxScale = MaxPrecision
 // MaxStrLen bounds the length of a decimal text representation.
 const MaxStrLen = uint512.MaxStrLen + int(MaxPrecision) + 3
 
-// RoundingMode is an alias of the shared seven rounding modes in dec128.
+// RoundingMode aliases the shared rounding.Mode type.
 // Use RoundingHalfEven for nearest ties-to-even rounding.
 type RoundingMode = rounding.Mode
 
@@ -72,7 +72,7 @@ const (
 // Optimus is an immutable-by-convention value. The coefficient is inline for
 // 64/128-bit values and indirect only for 256/512-bit values. The pointed-to
 // word array is never modified after construction, including by copies.
-// This representation is intentionally non-comparable: use Equal/Compare.
+// Use Equal or Compare for numeric comparisons.
 type Optimus struct {
 	small uint128.Uint128
 	wide  *uint512.Uint512
@@ -281,8 +281,8 @@ func FromString[S string | []byte](input S) Optimus {
 }
 
 // NewFromString parses decimal text and returns a Go error instead of NaN
-// for invalid or unrepresentable input. For compatibility, empty text parses
-// as zero; reject blank input separately when a value is required.
+// for invalid input or a value that cannot be represented even after rounding.
+// It rounds to the same limits as FromString. Empty text parses as zero.
 func NewFromString(s string) (Optimus, error) {
 	d := FromString(s)
 	if d.IsNaN() {

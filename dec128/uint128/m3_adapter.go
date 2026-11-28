@@ -31,8 +31,10 @@ func fromState(s state.State) errors.Error {
 		return errors.NotEnoughBytes
 	case state.InvalidFormat:
 		return errors.InvalidFormat
+	//lint:ignore SA1019 Both upstream state codes map to the same legacy error.
 	case state.PrecisionOutOfRange, state.ScaleOutOfRange:
 		return errors.PrecisionOutOfRange
+	//lint:ignore SA1019 Both upstream state codes map to the same legacy error.
 	case state.RescaleToLessPrecision, state.RescaleToLowerScale:
 		return errors.RescaleToLessPrecision
 	case state.SqrtNegative:

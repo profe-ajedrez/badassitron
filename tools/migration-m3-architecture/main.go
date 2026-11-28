@@ -141,7 +141,7 @@ func checkM2File(path string) error {
 						}
 						id, ok := selector.X.(*ast.Ident)
 						if ok && id.Name == "c" {
-							bad = fmt.Errorf("New calls facade method c.%s", selector.Sel.Name)
+							bad = fmt.Errorf("constructor New calls facade method c.%s", selector.Sel.Name)
 						}
 						return true
 					})
@@ -252,7 +252,9 @@ func checkSource(root string) error {
 	for _, filename := range []string{"m3_adapter.go", "from_upstream_string.go", "to_upstream_string.go"} {
 		path := filepath.Join(root, "dec128/uint128", filename)
 		data, err := os.ReadFile(path)
-		if err != nil { return err }
+		if err != nil {
+			return err
+		}
 		if strings.HasPrefix(string(data), "//go:build") {
 			return fmt.Errorf("%s: imported unsigned source must not be build-tagged", path)
 		}
@@ -260,12 +262,16 @@ func checkSource(root string) error {
 	for _, filename := range []string{"arithmetic.go", "bitwise.go", "tools.go", "from_legacy_string.go", "to_legacy_string.go"} {
 		if _, err := os.Stat(filepath.Join(root, "dec128/uint128", filename)); err == nil {
 			return fmt.Errorf("historical uint128 implementation still shipped: %s", filename)
-		} else if !os.IsNotExist(err) { return err }
+		} else if !os.IsNotExist(err) {
+			return err
+		}
 	}
 	for _, filename := range []string{"arithmetic.go", "const.go", "dec128.go", "from.go", "internal.go", "rescale_round.go", "round_ops.go", "rounding.go", "sql_scan.go", "sqrt_round.go", "state.go", "tools.go"} {
 		if _, err := os.Stat(filepath.Join(root, "dec128", filename)); err == nil {
 			return fmt.Errorf("historical dec128 implementation still shipped: %s", filename)
-		} else if !os.IsNotExist(err) { return err }
+		} else if !os.IsNotExist(err) {
+			return err
+		}
 	}
 	for _, dir := range []string{"dec256", "dec512", "optimus"} {
 		err := filepath.Walk(filepath.Join(root, dir), func(path string, info os.FileInfo, err error) error {

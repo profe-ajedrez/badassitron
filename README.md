@@ -2,28 +2,24 @@
 
 **Decimal arithmetic for Go with explicit rounding and bounded precision.**
 
-Badassitron provides an adaptive decimal (`optimus`), fixed-width decimal
-types (`dec128`, `dec256`, `dec512`), and unsigned integer helpers. Decimal
-arithmetic uses base-10 coefficients rather than converting operands to binary
-`float64`.
+Use `optimus` for decimal calculations with adaptive coefficient width, or
+choose a fixed-width type when an integration requires one. Pass decimal text
+or integers to avoid an intermediate `float64` conversion.
 
 **[Get started](docs/GETTING_STARTED.md) · [Recipes](docs/RECIPES.md) ·
 [Runnable examples](examples/README.md) · [Documentation index](docs/README.md)**
 
-## Install
+## Quick start
 
-The source declares **Go 1.27** and depends on
-`github.com/jokruger/dec128 v1.4.0`. In an existing Go module:
+Use **Go 1.27 or newer**. From your application's module directory, install
+the `optimus` package at the version used by this example. In a new project,
+run `go mod init example.org/decimal-demo` first.
 
 ```sh
-go get github.com/profe-ajedrez/badassitron
+go get github.com/profe-ajedrez/badassitron/optimus@v0.5.0
 ```
 
-This installs the version Go resolves from the module registry, **not** this
-unpublished documentation snapshot. To build this snapshot, extract its source
-and work in its directory.
-
-## Calculate a total
+Save this as `main.go` and run `go run .`.
 
 ```go
 package main
@@ -36,13 +32,12 @@ import (
 )
 
 func main() {
-    price, err := optimus.NewFromString("12.50")
+    price, err := optimus.NewFromString("12.345")
     if err != nil {
         log.Fatal(err)
     }
 
-    total := price.Mul(optimus.FromInt(3)).
-        RescaleRound(2, optimus.RoundingHalfEven)
+    total := price.MulRound(optimus.FromInt(3), 2, optimus.RoundingHalfEven)
     if total.IsNaN() {
         log.Fatal(total.ErrorDetails())
     }
@@ -50,43 +45,37 @@ func main() {
 }
 ```
 
-Output:
+The product `37.035` rounds to `37.04` at two decimal places using half-even rounding.
 
-```text
-37.50
-```
+`NewFromString` returns a Go error for invalid input. Arithmetic methods
+such as `MulRound` signal failure with `NaN`. Check `IsNaN()` and read
+`ErrorDetails()` before using the result. `StringFixed()` displays the stored
+decimal places. Use `MulRoundWithStatus` to detect discarded nonzero digits.
 
-`NewFromString` returns a Go error for invalid input; arithmetic operations
-usually report failures as `NaN`. Check `IsNaN()` before using a result.
-`RescaleRound` sets the stored number of decimal places and chooses how to
-round; `StringFixed()` displays that scale.
+To try the current checkout from the repository root, run
+`go run ./examples/01_optimus_basics`. The [getting started guide](docs/GETTING_STARTED.md)
+also shows how to use a local checkout from your own module.
 
 ## Choose a type
 
 | Package | Decimal scale limit | Use it for |
 | --- | ---: | --- |
-| [`optimus`](optimus) | 154 | Most applications; adaptive 64–512-bit coefficients |
-| [`dec128`](dec128) | 19 | Existing fixed-width 128-bit integrations |
-| [`dec256`](dec256) | 77 | Larger fixed-width coefficients |
-| [`dec512`](dec512) | 154 | The largest fixed-width coefficients supported |
+| [`optimus.Optimus`](optimus) | 154 | General-purpose arithmetic with adaptive 64–512-bit coefficients |
+| [`dec128.Dec128`](dec128) | 19 | Fixed 128-bit coefficients |
+| [`dec256.Dec256`](dec256) | 77 | Fixed 256-bit coefficients |
+| [`dec512.Dec512`](dec512) | 154 | Fixed 512-bit coefficients |
 
-The decimal *scale* is the count of fractional digits stored, not significant
-digits. All types have finite coefficient capacity. `optimus` may round some
-ordinary arithmetic when an exact result does not fit; fixed-width types
-have different overflow and division rules. See [Choosing a type](docs/DECIMAL_TYPES.md)
-and [Decimal behavior](docs/DECIMAL_BEHAVIOR.md).
+The decimal *scale* counts stored fractional digits. A result must fit the
+coefficient as well as the scale. Each type has its own overflow and division
+rules. See [Choosing a type](docs/DECIMAL_TYPES.md) and
+[Decimal behavior](docs/DECIMAL_BEHAVIOR.md).
 
 ## Shared rounding and errors
 
-Use [`rounding`](rounding) when writing code that works with more than one
-decimal type. All four decimal packages accept the same `rounding.Mode`.
-Existing rounding types and constants remain available as aliases.
-
-Use [`decimalerrors`](decimalerrors) to identify arithmetic failures without
-importing a particular decimal implementation. For example,
-`errors.Is(value.ErrorDetails(), decimalerrors.Overflow.Value())` identifies
-coefficient overflow. The historical `dec128/errors` package remains an alias
-for the shared error type and constants.
+All four decimal types accept [`rounding.Mode`](rounding) and report common
+arithmetic failures through [`decimalerrors`](decimalerrors). See
+[Rounding and errors](docs/ROUNDING_AND_ERRORS.md) for error handling and
+choosing when to round.
 
 ## Learn by example
 
@@ -98,26 +87,45 @@ for the shared error type and constants.
 | Compare per-line rounding with total rounding | [Rounding boundaries](examples/13_rounding_boundaries/README.md) |
 | Read or write JSON | [JSON](examples/04_json/README.md) |
 | Handle nullable SQL decimals | [SQL](examples/05_sql/README.md) |
-| Convert between widths without silent loss | [Conversions](examples/09_conversions/README.md) |
-| Parse unsigned 128-bit integers | [Uint128](examples/12_uint128/README.md) |
+| Convert between widths exactly | [Conversions](examples/09_conversions/README.md) |
+| Work with unsigned integers | [128-, 256-, and 512-bit helpers](docs/UNSIGNED_INTEGERS.md) |
 
-[All thirteen runnable examples](examples/README.md) cover the remaining
-fixed-width types, concurrency, and the older calculation pipeline.
+The calling application defines its rates, rounding stages, and business rules.
 
-Badassitron is a **numeric library**, not an accounting or tax-compliance
-engine. Rates, rounding points, and regulatory rules are supplied by the
-calling application. Input originating as `float64` may already have lost
-its original decimal digits; prefer text or integer inputs.
+## Reference
 
-## Reference and project information
+- [GoDoc and API examples](docs/GODOC_AND_EXAMPLES.md)
+- [Documentation index](docs/README.md)
+- [Changelog](CHANGELOG.md)
+- [License](LICENSE), [third-party notices](THIRD_PARTY_NOTICES.md), and
+  [source provenance status](NOTICE.md)
 
-- [Documentation index](docs/README.md) — guides organized by task
-- [GoDoc and API](docs/GODOC_AND_EXAMPLES.md) — exported methods and examples
-- [Architecture](docs/ARCHITECTURE.md) — implementation and concurrency limits
-- [Third-party notices](THIRD_PARTY_NOTICES.md) and [license](LICENSE)
-- [Maintainer release review](docs/RELEASE_STATUS.md) — current verification
-  and unresolved historical source-provenance approval
+Maintainers can find the verification commands and approval status in the
+[release checklist](docs/RELEASE_STATUS.md).
 
-**Source status:** This snapshot is not a published release. Its historical
-source provenance and redistribution permissions have not completed the
-independent review needed for publication. See [NOTICE](NOTICE.md).
+## Static analysis reports
+
+The November 28, 2026 audit ran with Go 1.27.4 on Linux amd64. The
+[full audit report](reports/quality/baseline.md) records the fixes,
+compatibility exceptions, and review of the gosec findings.
+
+| Tool | Finding | Baseline | After fixes |
+| --- | --- | ---: | ---: |
+| golangci-lint v2.15.0 | Formatting and lint findings | 10 | 0 |
+| Staticcheck v0.8.2 | Static analysis findings | 16 | 0 |
+| govulncheck v1.10.0 | Reachable vulnerabilities | 0 | 0 |
+| gosec via golangci-lint | Advisory findings | 231 | 231 |
+
+Run from the repository root with Go 1.27.1 or a newer 1.27 patch. Tool
+downloads and the Go vulnerability database require network access.
+
+```sh
+bash tools/quality.sh install  # Install missing pinned tool versions
+bash tools/quality.sh check    # Run lint, Staticcheck, govulncheck, and tests
+bash tools/quality.sh audit    # Add gosec, coverage, and race detection
+```
+
+`audit` prints the results directory. It contains `lint.log`,
+`staticcheck.log`, `govulncheck.log`, `gosec.json`, and `status.tsv` with
+the outcome of each step. See [local quality audit](tools/release/README.md#local-quality-audit)
+for cache settings and exit behavior.

@@ -2,15 +2,15 @@
 
 **Review scope:** source material in this repository snapshot, not a legal
 opinion, ownership determination, or assertion about all earlier revisions.
-**Overall status: OPEN — publication approval withheld.**
+**Overall status: open. Approval for the next publication is pending.**
 
 ## Verified from the delivered files
 
 | Surface | Local evidence | Finding | Remaining question |
 | --- | --- | --- | --- |
 | Root `LICENSE` | MIT text naming the declared Badassitron holder | License declaration exists and was retained without alteration | Independent ownership and permission for every historical source file |
-| `go.mod` and `go.sum` | `go 1.27`, exact Jokruger v1.4.0 requirement, recorded module checksums | Pinned imported dependency, no `replace` or vendor source | Rerun resolution and `go mod verify` of v1.4.0 on the final official host |
-| Jokruger notices | [retained MIT LICENSE](../third_party_licenses/jokruger-dec128-snapshot/LICENSE) and [NOTICE](../third_party_licenses/jokruger-dec128-snapshot/NOTICE) | Retained hashes match prior supplied audit hashes; the NOTICE includes BSD-3-Clause and MIT contributor attributions | Fresh verification of the **published v1.4.0** bytes and all downstream requirements |
+| `go.mod` and `go.sum` | `go 1.27`, exact Jokruger v1.4.0 requirement, recorded module checksums | Published module matched the recorded checksums in the [quality audit](../reports/quality/baseline.md) | Rerun `go mod verify` on the final candidate |
+| Jokruger notices | [retained MIT LICENSE](../third_party_licenses/jokruger-dec128-snapshot/LICENSE) and [NOTICE](../third_party_licenses/jokruger-dec128-snapshot/NOTICE) | Files match the published v1.4.0 copies in the [module audit](../reports/migration/m7h-official-module-audit.md). The NOTICE includes BSD-3-Clause and MIT contributor attributions | Assess downstream obligations and repeat the byte comparison for the final candidate |
 | `dec128`, including `uint128` | Source and import inspection; architecture guard | The former built-in 128-bit engine is absent; the wrapper imports Jokruger arithmetic | Provenance of Badassitron-owned wrapper and remaining decimal/codec code over its history |
 | `dec256`, `dec512`, `internal`, `optimus` | Current source files; no provenance metadata proving their creation history | These are Badassitron source files, **not automatically verified as independently authored** | File-by-file historical comparison with authorship, chronology and permissions |
 | `withdec128`, `withfloat64`, examples and tooling | Source files and repository MIT declaration | Application handlers and examples are included; no full historical ownership verification | Review legacy contributions, copied fragments and external inspirations where applicable |
@@ -22,8 +22,6 @@ opinion, ownership determination, or assertion about all earlier revisions.
 - No complete commit-by-commit or file-by-file historical ownership audit.
 - No independent comparison of all older algorithms with possible upstream
   sources; similarity by itself establishes neither copying nor non-copying.
-- No live Go 1.27.1 download/verification of the officially tagged v1.4.0
-  dependency **for this source snapshot** in the available container.
 - No legal clearance to apply the repository's MIT declaration to code whose
   historical provenance remains uncertain.
 

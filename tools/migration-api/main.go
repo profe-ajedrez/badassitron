@@ -45,52 +45,58 @@ func main() {
 	for _, dir := range dirs {
 		fset := token.NewFileSet()
 		packageDir := filepath.Join(*root, dir)
-		packages, err := parser.ParseDir(fset, packageDir, func(info os.FileInfo) bool {
-			if strings.HasSuffix(info.Name(), "_test.go") {
-				return false
-			}
-			ok, err := ctx.MatchFile(packageDir, info.Name())
-			if err != nil {
-				panic(err)
-			}
-			return ok
-		}, 0)
+		files, err := os.ReadDir(packageDir)
 		if err != nil {
 			fmt.Fprintln(os.Stderr, err)
 			os.Exit(1)
 		}
-		for _, pkg := range packages {
-			for _, f := range pkg.Files {
-				for _, decl := range f.Decls {
-					switch d := decl.(type) {
-					case *ast.FuncDecl:
-						if !d.Name.IsExported() {
-							continue
-						}
-						name := d.Name.Name
-						if d.Recv != nil {
-							name = rendered(fset, d.Recv.List[0].Type) + "." + name
-						}
-						entries = append(entries, Entry{dir, "func", name, rendered(fset, d.Type), false})
-					case *ast.GenDecl:
-						for _, spec := range d.Specs {
-							switch s := spec.(type) {
-							case *ast.TypeSpec:
-								if s.Name.IsExported() {
-									entries = append(entries, Entry{dir, "type", s.Name.Name, rendered(fset, s.Type), s.Assign.IsValid()})
-								}
-							case *ast.ValueSpec:
-								for i, n := range s.Names {
-									if n.IsExported() {
-										sig := ""
-										if s.Type != nil {
-											sig = rendered(fset, s.Type)
-										}
-										if len(s.Values) > i {
-											sig += " = " + rendered(fset, s.Values[i])
-										}
-										entries = append(entries, Entry{dir, d.Tok.String(), n.Name, strings.TrimSpace(sig), false})
+		for _, file := range files {
+			name := file.Name()
+			if file.IsDir() || !strings.HasSuffix(name, ".go") || strings.HasSuffix(name, "_test.go") {
+				continue
+			}
+			matches, err := ctx.MatchFile(packageDir, name)
+			if err != nil {
+				fmt.Fprintln(os.Stderr, err)
+				os.Exit(1)
+			}
+			if !matches {
+				continue
+			}
+			f, err := parser.ParseFile(fset, filepath.Join(packageDir, name), nil, parser.SkipObjectResolution)
+			if err != nil {
+				fmt.Fprintln(os.Stderr, err)
+				os.Exit(1)
+			}
+			for _, decl := range f.Decls {
+				switch d := decl.(type) {
+				case *ast.FuncDecl:
+					if !d.Name.IsExported() {
+						continue
+					}
+					name := d.Name.Name
+					if d.Recv != nil {
+						name = rendered(fset, d.Recv.List[0].Type) + "." + name
+					}
+					entries = append(entries, Entry{dir, "func", name, rendered(fset, d.Type), false})
+				case *ast.GenDecl:
+					for _, spec := range d.Specs {
+						switch s := spec.(type) {
+						case *ast.TypeSpec:
+							if s.Name.IsExported() {
+								entries = append(entries, Entry{dir, "type", s.Name.Name, rendered(fset, s.Type), s.Assign.IsValid()})
+							}
+						case *ast.ValueSpec:
+							for i, n := range s.Names {
+								if n.IsExported() {
+									sig := ""
+									if s.Type != nil {
+										sig = rendered(fset, s.Type)
 									}
+									if len(s.Values) > i {
+										sig += " = " + rendered(fset, s.Values[i])
+									}
+									entries = append(entries, Entry{dir, d.Tok.String(), n.Name, strings.TrimSpace(sig), false})
 								}
 							}
 						}

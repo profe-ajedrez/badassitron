@@ -13,8 +13,6 @@ var (
 	ErrCantUndiscountFromZero       = e.New("cant calculate the value without discount from zero when there are discounts presents")
 )
 
-var ()
-
 type WrappingError struct {
 	Inner      error
 	Message    string

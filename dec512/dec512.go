@@ -509,7 +509,7 @@ func (d Dec512) DivRoundWithStatus(b Dec512, p uint8, m RoundingMode) (Dec512, b
 	}
 	numerator, denominator := d.coef, b.coef
 	shift := int(b.exp) + int(p) - int(d.exp)
-	ok := true
+	var ok bool
 	var e errors.Error
 	if shift >= 0 {
 		if shift > int(MaxPrecision) {

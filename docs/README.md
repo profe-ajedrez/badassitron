@@ -23,7 +23,6 @@ rounding, error, or capacity rules.
 | Exact width conversion | [Decimal types](DECIMAL_TYPES.md) | [Conversions](../examples/09_conversions/README.md) |
 | Unsigned 128-bit arithmetic | [Integer representation](UNSIGNED_INTEGERS.md) | [Uint128](../examples/12_uint128/README.md) |
 | Concurrent calculations | [Concurrency notes](../optimus/CONCURRENCY.md) | [Concurrency](../examples/10_concurrency/README.md) |
-| Existing handler pipeline | [Pipeline and known limits](CALCULATION_PIPELINE.md) | [Pipeline](../examples/11_decimal_pipeline/README.md) |
 
 ## API reference
 
@@ -36,14 +35,14 @@ From a local checkout, `go doc -all ./optimus` and `go doc -all ./dec128`
 show exported API declarations. Hosted GoDoc is available only for module
 versions indexed by pkg.go.dev.
 
+## Existing integrations
+
+- [Calculation handlers and their limits](CALCULATION_PIPELINE.md)
+- [Runnable handler example](../examples/11_decimal_pipeline/README.md)
+
 ## Maintainers
 
 - [Release verification and outstanding requirements](RELEASE_STATUS.md)
 - [Source provenance review](PROVENANCE_REVIEW.md) and [third-party notices](../THIRD_PARTY_NOTICES.md)
-- [Verification commands](../tools/release/README.md)
-- [Engineering history](MIGRATION_ARCHIVE.md) — dated experiments and superseded plans,
-  not instructions for the current code
-
-The source snapshot is **not yet approved for publication**. The numeric API
-can be studied and tested separately from the still-open historical
-provenance review.
+- [Release checks and local quality audit](../tools/release/README.md)
+- [Engineering history](MIGRATION_ARCHIVE.md)

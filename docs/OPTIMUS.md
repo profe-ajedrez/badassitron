@@ -18,8 +18,9 @@ fmt.Println(amount.StringFixed()) // 123.4500
 This snippet assumes imports for `fmt`, `log`, and `optimus` as in the
 [complete program](../examples/01_optimus_basics/main.go). Use
 `NewFromString` for external input. `FromString` is convenient for trusted
-literals but reports malformed input as `NaN`. Historically, an empty string
-is interpreted as zero; reject blank required input yourself.
+literals and reports malformed input as `NaN`. Both accept empty text as
+zero and may round a valid number to fit the supported coefficient and scale.
+Check for blank text when the field is required.
 
 Values use a coefficient and a decimal *scale*. `Precision()` returns the
 scale (four for `123.4500`), **not** the number of significant digits.

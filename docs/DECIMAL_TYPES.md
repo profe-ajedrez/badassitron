@@ -15,10 +15,10 @@ their coefficient and scale limits.
 
 | Type | Maximum scale | Coefficient capacity | What to choose |
 | --- | --- | --- | --- |
-| [`dec128.Dec128`](https://pkg.go.dev/github.com/profe-ajedrez/badassitron/dec128#Dec128) | 19 | 128 bits | Existing fixed-width integrations |
-| [`dec256.Dec256`](https://pkg.go.dev/github.com/profe-ajedrez/badassitron/dec256#Dec256) | 77 | 256 bits | Larger fixed-width values |
-| [`dec512.Dec512`](https://pkg.go.dev/github.com/profe-ajedrez/badassitron/dec512#Dec512) | 154 | 512 bits | Largest supported fixed-width values |
-| [`optimus.Optimus`](https://pkg.go.dev/github.com/profe-ajedrez/badassitron/optimus#Optimus) | 154 | Automatic 64, 128, 256, or 512 bits | General arithmetic and adaptive storage |
+| [`dec128.Dec128`](../dec128) | 19 | 128 bits | Fixed 128-bit coefficients |
+| [`dec256.Dec256`](../dec256) | 77 | 256 bits | Larger fixed-width values |
+| [`dec512.Dec512`](../dec512) | 154 | 512 bits | Largest supported fixed-width values |
+| [`optimus.Optimus`](../optimus) | 154 | Automatic 64, 128, 256, or 512 bits | General arithmetic and adaptive storage |
 
 A wider type does not decide a legally correct rounding policy. Nor does
 it make division by 3 exactly representable as a finite decimal.
@@ -46,8 +46,8 @@ or 512 bits. Its `Width()` tells you the current storage tier; it should
 not be used as an economic classification.
 
 `String()` normalizes output and `StringFixed()` prints the stored scale.
-`Equal` and `Compare` compare numeric values across representations.
-A plain Go `==` comparison is not available for Optimus; use `Equal`.
+Use `Equal` and `Compare` for numeric comparisons. They handle differences
+in stored scale and coefficient representation.
 
 For the full arithmetic contract, see [Optimus details](OPTIMUS.md).
 

@@ -1,8 +1,8 @@
 # Release readiness (maintainers)
 
-**Status: NOT APPROVED FOR PUBLICATION.** This source snapshot is not
-announced as a released version. Verification results for earlier source
-checkpoints do not automatically certify the final package.
+**Next candidate — NOT APPROVED FOR PUBLICATION.** The latest tag documented
+here is `v0.5.0`. Changes under `Unreleased` in the [changelog](../CHANGELOG.md)
+are in the working source.
 
 ## Current source
 
@@ -10,25 +10,22 @@ checkpoints do not automatically certify the final package.
   **`github.com/jokruger/dec128 v1.4.0`**.
 - `dec128` and `dec128/uint128` delegate 128-bit arithmetic to the imported
   dependency. There is no included alternate 128-bit backend or `vendor` tree.
-- The historical API inventory preserves **1,030** public identifiers, plus
-  two recorded additive declarations; all **66** historic `uint128` public
-  signatures are preserved.
-- Deprecated rollback tags are unsupported or inert; they are not alternate
-  production implementations.
+- The API check verifies **1,030** historical public identifiers and all
+  **66** historical `uint128` signatures. It reports later additions,
+  including the shared `rounding` and `decimalerrors` packages.
 
 ## Evidence available
 
-- Earlier Go 1.27.1 verification logs and performance studies are preserved
-  in the [engineering history](MIGRATION_ARCHIVE.md), but identify their own
-  dated source checkpoints.
-- The documentation-cleanup source was checked locally with Go **1.23.2**
-  using a separately supplied **unversioned Jokruger `main`** snapshot and
-  a temporary dependency override outside the deliverable. Tests, race,
-  vet, and thirteen example outputs passed under those conditions.
-  This is **not** verification against the published v1.4.0 dependency.
-- Documentation links and navigation coverage, the public API inventory,
-  architecture guard, and packaging hygiene were checked on the final
-  documentation source.
+- The 2026-11-28 quality audit passed `tools/release/verify.sh` on a copy
+  of the audited source with Go 1.27.4 and the published Jokruger v1.4.0
+  dependency. It verified module checksums and retained upstream notices,
+  the public API, tests and race detection, 5,243 frozen oracle cases, an
+  external client, and 13 example outputs. See the
+  [quality baseline](../reports/quality/baseline.md).
+- The baseline audit recorded pre-existing mismatches in `SHA256SUMS`.
+  Record fresh checksums when freezing the next distributable.
+- Earlier toolchains, performance comparisons, and source checkpoints are
+  documented in the [engineering history](MIGRATION_ARCHIVE.md).
 
 ## Required before publication
 
@@ -42,15 +39,13 @@ checkpoints do not automatically certify the final package.
 
    It tests the packages, race behavior, API, independent oracles, module
    identity, documentation links, and runnable example output.
-3. Confirm the final source checksum and retain the complete official logs.
+3. Freeze the distributable, record its checksums, and retain the complete
+   verification logs for that candidate.
 4. Complete the **historical source provenance, attribution, and
    redistribution-rights review**. The MIT declaration and existing
    third-party notices do not independently prove all historical authorship.
 5. Obtain explicit publication approval only after the technical and
    provenance requirements are satisfied.
-
-No automated test can substitute for the provenance review. The currently
-supplied source has **not** passed the final official-host gate.
 
 [Technical verification instructions](../tools/release/README.md) ·
 [Provenance ledger](PROVENANCE_REVIEW.md) ·
