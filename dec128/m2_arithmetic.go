@@ -73,14 +73,14 @@ func mulExact(a, b Dec128) (Dec128, bool) {
 	// the *largest exact decimal reduction* first, not necessarily the
 	// maximum retained scale. Preserve that observable scale contract.
 	for drop := scale; drop > 0; drop-- {
+		if scale-drop > MaxPrecision {
+			return Dec128{}, false
+		}
 		q, r, st := ju.QuoRem256By128(lo, hi, ju.Pow10Uint128[drop])
 		if st == state.OK && r.IsZero() {
 			return result(q, scale-drop), true
 		}
 		if st == state.Overflow {
-			return Dec128{}, false
-		}
-		if scale-drop > jk.MaxScale {
 			return Dec128{}, false
 		}
 	}
