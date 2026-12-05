@@ -21,10 +21,11 @@ func BenchmarkReleaseM7ETargets(b *testing.B) {
 		if i%3 == 0 {
 			carry[i] = bu.Uint128{Lo: 1}
 		}
-		if i%16 == 0 {
+		switch i % 16 {
+		case 0:
 			divisor[i] = bu.Zero
 			carry[i] = bu.Zero
-		} else if i%16 == 1 {
+		case 1:
 			carry[i] = divisor[i] // wide quotient overflow
 		}
 		texts[i] = "1234567890"

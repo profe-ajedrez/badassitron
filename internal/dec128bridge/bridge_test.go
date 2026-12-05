@@ -1,10 +1,13 @@
 package dec128bridge
 
 import (
-	jk "github.com/jokruger/dec128"
-	legacy "github.com/profe-ajedrez/badassitron/dec128"
 	"math/rand"
 	"testing"
+
+	jk "github.com/jokruger/dec128"
+	"github.com/jokruger/dec128/state"
+	legacy "github.com/profe-ajedrez/badassitron/dec128"
+	le "github.com/profe-ajedrez/badassitron/dec128/errors"
 )
 
 func TestFiniteRoundTrip(t *testing.T) {
@@ -17,6 +20,31 @@ func TestFiniteRoundTrip(t *testing.T) {
 		y := FromUpstream(ToUpstream(x))
 		if x.StringFixed() != y.StringFixed() || x.Precision() != y.Precision() || x.IsNegative() != y.IsNegative() {
 			t.Fatalf("roundtrip %q: %q/%d vs %q/%d", s, x.StringFixed(), x.Precision(), y.StringFixed(), y.Precision())
+		}
+	}
+}
+
+func TestScaleErrorsAcrossUpstreamEncodings(t *testing.T) {
+	for _, tc := range []struct {
+		legacyError le.Error
+		historical  state.State
+		current     state.State
+	}{
+		{le.PrecisionOutOfRange, 10, state.ScaleOutOfRange},
+		{le.RescaleToLessPrecision, 11, state.RescaleToLowerScale},
+	} {
+		encoded, err := ToUpstream(legacy.NaN(tc.legacyError)).MarshalBinary()
+		if err != nil || len(encoded) != 1 || encoded[0] != byte(tc.historical) {
+			t.Fatalf("encode %v: got %v, %v, want [%d]", tc.legacyError, encoded, err, tc.historical)
+		}
+		for _, code := range []state.State{tc.historical, tc.current} {
+			var upstream jk.Dec128
+			if err := upstream.UnmarshalBinary([]byte{byte(code)}); err != nil {
+				t.Fatalf("decode upstream state %d: %v", code, err)
+			}
+			if got := FromUpstream(upstream).ErrorCode(); got != tc.legacyError {
+				t.Errorf("convert upstream state %d: got %v, want %v", code, got, tc.legacyError)
+			}
 		}
 	}
 }

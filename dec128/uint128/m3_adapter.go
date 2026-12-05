@@ -6,6 +6,7 @@ import (
 	"github.com/jokruger/dec128/state"
 	ju "github.com/jokruger/dec128/uint128"
 	"github.com/profe-ajedrez/badassitron/dec128/errors"
+	"github.com/profe-ajedrez/badassitron/internal/dec128state"
 )
 
 // These conversions deliberately use public limbs. A Go type alias would
@@ -31,11 +32,9 @@ func fromState(s state.State) errors.Error {
 		return errors.NotEnoughBytes
 	case state.InvalidFormat:
 		return errors.InvalidFormat
-	//lint:ignore SA1019 Both upstream state codes map to the same legacy error.
-	case state.PrecisionOutOfRange, state.ScaleOutOfRange:
+	case dec128state.LegacyPrecisionOutOfRange, state.ScaleOutOfRange:
 		return errors.PrecisionOutOfRange
-	//lint:ignore SA1019 Both upstream state codes map to the same legacy error.
-	case state.RescaleToLessPrecision, state.RescaleToLowerScale:
+	case dec128state.LegacyRescaleToLessPrecision, state.RescaleToLowerScale:
 		return errors.RescaleToLessPrecision
 	case state.SqrtNegative:
 		return errors.SqrtNegative

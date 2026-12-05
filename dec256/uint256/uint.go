@@ -92,20 +92,47 @@ func FromBigInt(v *big.Int) (Uint256, errors.Error) {
 // An empty string maps to zero, like uint128.FromString.
 func FromString[S string | []byte](s S) (Uint256, errors.Error) {
 	var v Uint256
+	var chunk uint64
+	factor := uint64(1)
 	for i := 0; i < len(s); i++ {
-		if s[i] < '0' || s[i] > '9' {
+		c := s[i]
+		if c < '0' || c > '9' {
+			// Preserve overflow precedence if the pending digits already overflow.
+			if _, err := appendDecimalChunk(v, chunk, factor); err != errors.None {
+				return Zero, err
+			}
 			return Zero, errors.InvalidFormat
 		}
-		x, e := v.Mul64(10)
-		if e != errors.None {
-			return Zero, e
-		}
-		v, e = x.Add64(uint64(s[i] - '0'))
-		if e != errors.None {
-			return Zero, e
+		chunk = chunk*10 + uint64(c-'0')
+		factor *= 10
+		if factor == 10000000000000000000 {
+			next, err := appendDecimalChunk(v, chunk, factor)
+			if err != errors.None {
+				return Zero, err
+			}
+			v, chunk, factor = next, 0, 1
 		}
 	}
-	return v, errors.None
+	return appendDecimalChunk(v, chunk, factor)
+}
+
+// appendDecimalChunk combines at most 19 digits using one checked multiply.
+func appendDecimalChunk(v Uint256, chunk, factor uint64) (Uint256, errors.Error) {
+	if factor == 1 {
+		return v, errors.None
+	}
+	if v.IsZero() {
+		return FromUint64(chunk), errors.None
+	}
+	next, err := v.Mul64(factor)
+	if err != errors.None {
+		return Zero, err
+	}
+	next, err = next.Add64(chunk)
+	if err != errors.None {
+		return Zero, err
+	}
+	return next, errors.None
 }
 
 // FromBytes parses 32 bytes in little-endian order.

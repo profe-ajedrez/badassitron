@@ -10,6 +10,7 @@ import (
 	legacy "github.com/profe-ajedrez/badassitron/dec128"
 	le "github.com/profe-ajedrez/badassitron/dec128/errors"
 	lu "github.com/profe-ajedrez/badassitron/dec128/uint128"
+	"github.com/profe-ajedrez/badassitron/internal/dec128state"
 	"math/bits"
 )
 
@@ -130,11 +131,9 @@ func toState(err error) state.State {
 	case le.InvalidFormat.Value():
 		return state.InvalidFormat
 	case le.PrecisionOutOfRange.Value():
-		//lint:ignore SA1019 Preserve the historical upstream state code for this legacy error.
-		return state.PrecisionOutOfRange
+		return dec128state.LegacyPrecisionOutOfRange
 	case le.RescaleToLessPrecision.Value():
-		//lint:ignore SA1019 Preserve the historical upstream state code for this legacy error.
-		return state.RescaleToLessPrecision
+		return dec128state.LegacyRescaleToLessPrecision
 	case le.SqrtNegative.Value():
 		return state.SqrtNegative
 	default:
@@ -156,11 +155,9 @@ func fromState(err error) le.Error {
 		return le.NotEnoughBytes
 	case state.InvalidFormat.Error():
 		return le.InvalidFormat
-	//lint:ignore SA1019 Accept the historical upstream error message as well as its replacement.
-	case state.PrecisionOutOfRange.Error(), state.ScaleOutOfRange.Error():
+	case dec128state.LegacyPrecisionOutOfRange.Error(), state.ScaleOutOfRange.Error():
 		return le.PrecisionOutOfRange
-	//lint:ignore SA1019 Accept the historical upstream error message as well as its replacement.
-	case state.RescaleToLessPrecision.Error(), state.RescaleToLowerScale.Error():
+	case dec128state.LegacyRescaleToLessPrecision.Error(), state.RescaleToLowerScale.Error():
 		return le.RescaleToLessPrecision
 	case state.SqrtNegative.Error():
 		return le.SqrtNegative

@@ -30,8 +30,7 @@ func TestV2ScanIntoAndSQLDestination(t *testing.T) {
 			}
 			value = dec128.FromString("77")
 			scanner := dec128.ScanDestination(&value)
-			var _ sql.Scanner = scanner
-			if err := scanner.Scan(tc.src); err != nil || value.String() != tc.want {
+			if err := sql.Scanner.Scan(scanner, tc.src); err != nil || value.String() != tc.want {
 				t.Fatalf("SQL scanner(%T) => %s, %v, want %s", tc.src, value, err, tc.want)
 			}
 		})

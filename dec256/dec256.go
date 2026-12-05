@@ -18,6 +18,7 @@ import (
 	"github.com/profe-ajedrez/badassitron/dec128/errors"
 	"github.com/profe-ajedrez/badassitron/dec128/uint128"
 	"github.com/profe-ajedrez/badassitron/dec256/uint256"
+	"github.com/profe-ajedrez/badassitron/internal/decimaltext"
 	"github.com/profe-ajedrez/badassitron/internal/decimalwide"
 )
 
@@ -135,6 +136,15 @@ func New(coef uint256.Uint256, exp uint8, neg bool) Dec256 {
 	return Dec256{coef: coef, exp: exp, neg: neg}
 }
 
+// NewStoredZero constructs zero retaining the requested scale and stored sign.
+// Unlike New, it also retains a negative sign at scale zero.
+func NewStoredZero(scale uint8, negative bool) Dec256 {
+	if scale > MaxPrecision {
+		return NaN(errors.PrecisionOutOfRange)
+	}
+	return Dec256{exp: scale, neg: negative}
+}
+
 // NaN returns an invalid decimal with the requested error reason. A missing reason becomes NotANumber.
 func NaN(reason errors.Error) Dec256 {
 	if reason == errors.None {
@@ -179,6 +189,9 @@ func (d Dec256) IsNegative() bool { return d.err == errors.None && !d.coef.IsZer
 
 // IsPositive reports whether this is an ordinary positive value.
 func (d Dec256) IsPositive() bool { return d.err == errors.None && !d.coef.IsZero() && !d.neg }
+
+// StoredNegative reports the stored sign, including negative zero.
+func (d Dec256) StoredNegative() bool { return !d.IsNaN() && d.neg }
 
 // Sign returns minus one for negative values, one for positive values, and zero for zero or NaN.
 func (d Dec256) Sign() int {
@@ -231,7 +244,7 @@ func (d Dec256) GreaterThanOrEqual(b Dec256) bool { return d.Compare(b) >= 0 }
 
 // FromString parses decimal text with a fixed coefficient limit. Invalid or unrepresentable input returns NaN.
 func FromString[S string | []byte](s S) Dec256 {
-	return wrap(decimalwide.Parse(string(s), 256, int(MaxPrecision)))
+	return parseText(s)
 }
 
 // NewFromString parses decimal text and returns an error instead of NaN when parsing fails.
@@ -621,10 +634,41 @@ func Avg(a Dec256, rest ...Dec256) Dec256 {
 }
 
 // String returns decimal text without insignificant trailing fractional zeros. NaN is written as NaN.
-func (d Dec256) String() string { return decimalwide.Format(d.core(), false) }
+func (d Dec256) String() string {
+	if d.IsNaN() {
+		return "NaN"
+	}
+	if d.IsZero() {
+		return "0"
+	}
+	var buf [MaxStrLen]byte
+	return string(d.appendText(buf[:0], false))
+}
 
 // StringFixed returns decimal text retaining the stored fractional scale.
-func (d Dec256) StringFixed() string { return decimalwide.Format(d.core(), true) }
+func (d Dec256) StringFixed() string {
+	if d.IsNaN() {
+		return "NaN"
+	}
+	if d.IsZero() && d.exp == 0 {
+		return "0"
+	}
+	var buf [MaxStrLen]byte
+	return string(d.AppendFixed(buf[:0]))
+}
+
+// AppendFixed appends the StringFixed representation to dst. With sufficient
+// capacity it does not allocate. Negative zero is rendered without a sign.
+func (d Dec256) AppendFixed(dst []byte) []byte { return d.appendText(dst, true) }
+
+func (d Dec256) appendText(dst []byte, fixed bool) []byte {
+	if d.IsNaN() {
+		return append(dst, "NaN"...)
+	}
+	var buf [uint256.MaxStrLen]byte
+	digits := d.coef.StringToBuf(buf[:])
+	return decimaltext.Append(dst, digits, int(d.exp), d.neg, fixed)
+}
 
 // MarshalText implements encoding.TextMarshaler using the decimal String representation.
 func (d Dec256) MarshalText() ([]byte, error) { return []byte(d.String()), nil }

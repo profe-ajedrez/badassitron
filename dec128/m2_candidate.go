@@ -8,7 +8,6 @@ import (
 	"github.com/profe-ajedrez/badassitron/rounding"
 	"math"
 	"strconv"
-	"strings"
 	"sync/atomic"
 
 	jk "github.com/jokruger/dec128"
@@ -16,6 +15,8 @@ import (
 	ju "github.com/jokruger/dec128/uint128"
 	le "github.com/profe-ajedrez/badassitron/dec128/errors"
 	lu "github.com/profe-ajedrez/badassitron/dec128/uint128"
+	"github.com/profe-ajedrez/badassitron/internal/dec128state"
+	"github.com/profe-ajedrez/badassitron/internal/decimaltext"
 )
 
 const MaxPrecision uint8 = 19
@@ -138,11 +139,9 @@ func toState(err error) state.State {
 	case le.InvalidFormat.Value():
 		return state.InvalidFormat
 	case le.PrecisionOutOfRange.Value():
-		//lint:ignore SA1019 Preserve the historical upstream state code for this legacy error.
-		return state.PrecisionOutOfRange
+		return dec128state.LegacyPrecisionOutOfRange
 	case le.RescaleToLessPrecision.Value():
-		//lint:ignore SA1019 Preserve the historical upstream state code for this legacy error.
-		return state.RescaleToLessPrecision
+		return dec128state.LegacyRescaleToLessPrecision
 	case le.SqrtNegative.Value():
 		return state.SqrtNegative
 	default:
@@ -163,11 +162,9 @@ func fromState(err error) le.Error {
 		return le.NotEnoughBytes
 	case state.InvalidFormat.Error():
 		return le.InvalidFormat
-	//lint:ignore SA1019 Accept the historical upstream error message as well as its replacement.
-	case state.PrecisionOutOfRange.Error(), state.ScaleOutOfRange.Error():
+	case dec128state.LegacyPrecisionOutOfRange.Error(), state.ScaleOutOfRange.Error():
 		return le.PrecisionOutOfRange
-	//lint:ignore SA1019 Accept the historical upstream error message as well as its replacement.
-	case state.RescaleToLessPrecision.Error(), state.RescaleToLowerScale.Error():
+	case dec128state.LegacyRescaleToLessPrecision.Error(), state.RescaleToLowerScale.Error():
 		return le.RescaleToLessPrecision
 	case state.SqrtNegative.Error():
 		return le.SqrtNegative
@@ -287,47 +284,32 @@ func (d Dec128) Abs() Dec128 {
 	return d
 }
 
-// StringFixed renders the stored scale using Jokruger's imported uint128
-// decimal digit writer. Avoiding a temporary upstream Dec128 also avoids
-// reading its formatting globals. Only the final string is allocated.
+// AppendFixed appends the StringFixed representation to dst and returns the
+// extended slice. It does not allocate when dst has sufficient capacity.
+// Negative zero is rendered without a sign, matching StringFixed.
+func (d Dec128) AppendFixed(dst []byte) []byte {
+	if d.IsNaN() {
+		return append(dst, "NaN"...)
+	}
+	var buf [ju.MaxStrLen]byte
+	digits := d.coef.StringToBuf(buf[:])
+	if len(digits) == 0 {
+		digits = buf[:1]
+		digits[0] = '0'
+	}
+	return decimaltext.Append(dst, digits, int(d.scale), d.negative(), true)
+}
+
+// StringFixed renders the stored scale, using at most one allocation.
 func (d Dec128) StringFixed() string {
 	if d.IsNaN() {
 		return "NaN"
 	}
-	if d.IsZero() {
-		if d.scale == 0 {
-			return "0"
-		}
-		return "0." + strings.Repeat("0", int(d.scale))
+	if d.IsZero() && d.scale == 0 {
+		return "0"
 	}
-	var digitsBuf [ju.MaxStrLen]byte
-	digits := d.coef.StringToBuf(digitsBuf[:])
 	var buf [ju.MaxStrLen + 3]byte
-	i := 0
-	if d.negative() {
-		buf[i] = '-'
-		i++
-	}
-	if d.scale == 0 {
-		i += copy(buf[i:], digits)
-	} else if len(digits) > int(d.scale) {
-		whole := len(digits) - int(d.scale)
-		i += copy(buf[i:], digits[:whole])
-		buf[i] = '.'
-		i++
-		i += copy(buf[i:], digits[whole:])
-	} else {
-		buf[i] = '0'
-		i++
-		buf[i] = '.'
-		i++
-		for n := int(d.scale) - len(digits); n > 0; n-- {
-			buf[i] = '0'
-			i++
-		}
-		i += copy(buf[i:], digits)
-	}
-	return string(buf[:i])
+	return string(d.AppendFixed(buf[:0]))
 }
 func (d Dec128) String() string {
 	if d.IsNaN() {

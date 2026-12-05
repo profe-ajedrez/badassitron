@@ -125,7 +125,8 @@ func checkM2File(path string) error {
 					}
 				}
 			case *ast.FuncDecl:
-				if v.Name.Name == "New" {
+				switch v.Name.Name {
+				case "New":
 					if len(v.Type.Params.List) > 0 && selectorType(v.Type.Params.List[0].Type, lu, "Uint128") {
 						foundNew = true
 					}
@@ -145,7 +146,7 @@ func checkM2File(path string) error {
 						}
 						return true
 					})
-				} else if v.Name.Name == "fromParts" {
+				case "fromParts":
 					if len(v.Type.Params.List) > 0 && selectorType(v.Type.Params.List[0].Type, up, "Uint128") {
 						foundFrom = true
 					}
@@ -159,7 +160,7 @@ func checkM2File(path string) error {
 						}
 						return true
 					})
-				} else if v.Name.Name == "newCoefficient" {
+				case "newCoefficient":
 					if len(v.Type.Params.List) > 0 && selectorType(v.Type.Params.List[0].Type, up, "Uint128") {
 						foundBridge = true
 					}

@@ -3,6 +3,7 @@ package rounding_test
 import (
 	"errors"
 	"fmt"
+	"reflect"
 	"testing"
 
 	"github.com/profe-ajedrez/badassitron/dec128"
@@ -17,11 +18,19 @@ import (
 // TestSharedContracts verifies type identity and interoperability for all four
 // decimal backends, including the historical error type and its methods.
 func TestSharedContracts(t *testing.T) {
-	var mode rounding.Mode = rounding.RoundingHalfEven
-	var _ dec128.RoundingMode = mode
-	var _ dec256.RoundingMode = mode
-	var _ dec512.RoundingMode = mode
-	var _ optimus.RoundingMode = mode
+	sharedMode := reflect.TypeFor[rounding.Mode]()
+	for name, modeType := range map[string]reflect.Type{
+		"dec128":  reflect.TypeFor[dec128.RoundingMode](),
+		"dec256":  reflect.TypeFor[dec256.RoundingMode](),
+		"dec512":  reflect.TypeFor[dec512.RoundingMode](),
+		"optimus": reflect.TypeFor[optimus.RoundingMode](),
+	} {
+		if modeType != sharedMode {
+			t.Errorf("%s.RoundingMode: got %v, want %v", name, modeType, sharedMode)
+		}
+	}
+
+	mode := rounding.RoundingHalfEven
 	for name, result := range map[string]string{
 		"dec128":  dec128.FromInt(5).DivRound(dec128.FromInt(2), 0, mode).StringFixed(),
 		"dec256":  dec256.FromInt(5).DivRound(dec256.FromInt(2), 0, mode).StringFixed(),
@@ -32,9 +41,11 @@ func TestSharedContracts(t *testing.T) {
 			t.Errorf("%s: got %s, want 2", name, result)
 		}
 	}
-	var old legacy.Error = decimalerrors.Overflow
-	var shared decimalerrors.Error = old
-	if old.Error() != shared.Error() || !errors.Is(fmt.Errorf("wrapped: %w", old.Value()), decimalerrors.Overflow.Value()) {
+	if oldType, sharedType := reflect.TypeFor[legacy.Error](), reflect.TypeFor[decimalerrors.Error](); oldType != sharedType {
+		t.Errorf("legacy error type: got %v, want %v", oldType, sharedType)
+	}
+	old, shared := legacy.Overflow, decimalerrors.Overflow
+	if old.Error() != shared.Error() || !errors.Is(fmt.Errorf("wrapped: %w", old.Value()), shared.Value()) {
 		t.Fatal("legacy error is not interoperable with the shared error")
 	}
 }
